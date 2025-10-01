@@ -1,0 +1,24 @@
+{
+  "name": "golden-income-calculator",
+  "version": "1.2.0",
+  "description": "Income calculator and validator",
+  "author": "Nightraven",
+  "main": "main.js",
+  "scripts": {
+    "dist": "electron-builder"
+  },
+  "build": {
+    "appId": "com.Nightraven.gic",
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "devdependencies": {
+    "electron": "^26.0.12"
+  }
+}

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Golden Income Calculator</title>
+  <style>
+    body {
+      background-color: #121212;
+      color: gold;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    table {
+      border-collapse: collapse;
+      margin-bottom: 20px;
+      width: 100%;
+    }
+    th, td {
+      border: 1px solid #555;
+      padding: 8px;
+      text-align: center;
+      min-width: 60px;
+    }
+    input[type="number"] {
+      width: 100%;
+      box-sizing: border-box;
+      text-align: right;
+      background-color: #1e1e1e;
+      color: gold;
+      border: none;
+      padding: 5px;
+    }
+    input[type="number"]:focus {
+      outline: 2px solid cyan;
+      background-color: #333;
+    }
+    .readonly {
+      background-color: #2a2a2a;
+      color: gold;
+    }
+    #validationMessage {
+      margin-top: 30px;
+      font-size: 1.5em;
+      font-weight: bold;
+      text-align: center;
+      padding: 10px;
+      border: 2px solid #333;
+      width: 60%;
+      margin-left: auto;
+      margin-right: auto;
+      background-color: #1e1e1e;
+    }
+    .action-btn {
+      background-color: #333;
+      color: #00cc99;
+      padding: 10px;
+      border: none;
+      cursor: pointer;
+      font-size: 1.1em;
+      margin: 10px 10px 0 0;
+    }
+    .action-btn:hover {
+      background-color: #555;
+    }
+    h1, h2, h3 {
+      text-align: center;
+    }
+    #baseCashTable {
+      width: 30%;
+      margin: 20px auto;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Πάγιο</h1>
+<div style="display: flex; justify-content: center; margin-bottom: 20px;">
+  <table style="width: 30%;">
+    <tr>
+      <td><input type="number" id="baseCashInput" step="any" value="500" /></td>
+      <td class="readonly" id="baseCashDisplay">500</td>
+    </tr>
+  </table>
+</div>
+
+<h2>Χρήματα Στο Ταμείο</h2>
+<table id="mainTable">
+  <tbody>
+    <!-- Row 1: Editable input -->
+    <tr id="inputRow">
+      <td><input type="number" step="any" class="input" /></td> <!-- 0.01 -->
+      <td><input type="number" step="any" class="input" /></td> <!-- 0.02 -->
+      <td><input type="number" step="any" class="input" /></td> <!-- 0.05 -->
+      <td><input type="number" step="any" class="input" /></td> <!-- 0.1 -->
+      <td><input type="number" step="any" class="input" /></td> <!-- 0.2 -->
+      <td><input type="number" step="any" class="input" /></td> <!-- 0.5 -->
+      <td><input type="number" step="any" class="input" /></td> <!-- 1 -->
+      <td><input type="number" step="any" class="input" /></td> <!-- 2 -->
+      <td><input type="number" step="any" class="input" /></td> <!-- 5 -->
+      <td><input type="number" step="any" class="input" /></td> <!-- 10 -->
+      <td><input type="number" step="any" class="input" /></td> <!-- 20 -->
+      <td><input type="number" step="any" class="input" /></td> <!-- 50 -->
+      <td><input type="number" step="any" class="input" /></td> <!-- 100 -->
+      <td><input type="number" step="any" class="input" /></td> <!-- 200 -->
+      <td><input type="number" step="any" class="input" /></td> <!-- 500 -->
+    </tr>
+
+    <!-- Row 2: Fixed multipliers -->
+    <tr id="multiplierRow">
+      <td class="readonly">0.01</td>
+      <td class="readonly">0.02</td>
+      <td class="readonly">0.05</td>
+      <td class="readonly">0.1</td>
+      <td class="readonly">0.2</td>
+      <td class="readonly">0.5</td>
+      <td class="readonly">1</td>
+      <td class="readonly">2</td>
+      <td class="readonly">5</td>
+      <td class="readonly">10</td>
+      <td class="readonly">20</td>
+      <td class="readonly">50</td>
+      <td class="readonly">100</td>
+      <td class="readonly">200</td>
+      <td class="readonly">500</td>
+    </tr>
+
+    <!-- Row 3: Results (auto-calculated products) -->
+    <tr id="productRow">
+      <td class="readonly">0</td>
+      <td class="readonly">0</td>
+      <td class="readonly">0</td>
+      <td class="readonly">0</td>
+      <td class="readonly">0</td>
+      <td class="readonly">0</td>
+      <td class="readonly">0</td>
+      <td class="readonly">0</td>
+      <td class="readonly">0</td>
+      <td class="readonly">0</td>
+      <td class="readonly">0</td>
+      <td class="readonly">0</td>
+      <td class="readonly">0</td>
+      <td class="readonly">0</td>
+      <td class="readonly">0</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Φ.Δ & Μετρητά</h3>
+<table id="comparisonRowTable" style="margin: auto;">
+  <tr id="comparisonRow">
+    <td><input type="number" id="val1" step="any" /></td>
+    <td><input type="number" id="val2" step="any" /></td>
+    <td><input type="number" id="val3" step="any" /></td>
+    <td class="readonly" id="totalSum">0</td>
+  </tr>
+</table>
+
+<!-- Validation Message -->
+<div id="validationMessage">
+  Έλεγχος Ταμείου.
+</div>
+
+<div style="text-align: center; margin-top: 20px;">
+  <button class="action-btn" id="resetBtn">Επαναφορά</button>
+  <button class="action-btn" id="resetAllBtn">Επαναφορά Όλων</button>
+  <button class="action-btn" id="openCalcBtn">Άνοιγμα Calculator</button>
+</div>
+
+<script>
+  // Selectors
+  const inputs = document.querySelectorAll('#inputRow .input');
+  const productRow = document.querySelectorAll('#productRow td');
+  const multipliers = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500];
+
+  const val1 = document.getElementById('val1');
+  const val2 = document.getElementById('val2');
+  const val3 = document.getElementById('val3');
+  const totalSumEl = document.getElementById('totalSum');
+  const validationBox = document.getElementById('validationMessage');
+  const baseCashInput = document.getElementById('baseCashInput');
+  const baseCashDisplay = document.getElementById('baseCashDisplay');
+
+  // Sync base cash display
+  baseCashInput.addEventListener("input", () => {
+    const value = parseFloat(baseCashInput.value) || 0;
+    baseCashDisplay.textContent = value.toFixed(2);
+    calculateProducts(); // Trigger recalculation and validation
+  });
+//calculator event listener
+const { exec } = require('child_process');
+document.getElementById("openCalcBtn").addEventListener("click", () => {
+  exec("calc.exe", (err) => {
+    if (err) {
+      console.error("Failed to open Calculator:", err);
+    }
+  });
+});
+  // Calculate product row values and total
+  function calculateProducts() {
+    let totalProducts = 0;
+    inputs.forEach((input, i) => {
+      const val = parseFloat(input.value) || 0;
+      const product = val * multipliers[i];
+      productRow[i].textContent = product.toFixed(2);
+      totalProducts += product;
+    });
+    validate(totalProducts);
+  }
+
+  // Calculate sum of comparison row inputs and validate
+  function calculateSummary() {
+    const sum = (parseFloat(val1.value) || 0) + (parseFloat(val2.value) || 0) + (parseFloat(val3.value) || 0);
+    totalSumEl.textContent = sum.toFixed(2);
+    calculateProducts();
+  }
+
+  // Validation function
+  function validate(productSum = null) {
+    let allValid = true;
+    val1.style.border = "";
+    val2.style.border = "";
+    val3.style.border = "";
+    baseCashInput.style.border = "";
+
+    const base1 = parseFloat(val1.value);
+    const base2 = parseFloat(val2.value);
+    const base3 = parseFloat(val3.value);
+    const baseCash = parseFloat(baseCashInput.value);
+
+    if (isNaN(base1)) {
+      val1.style.border = "2px solid red";
+      allValid = false;
+    }
+    if (isNaN(base2)) {
+      val2.style.border = "2px solid red";
+      allValid = false;
+    }
+    if (isNaN(base3)) {
+      val3.style.border = "2px solid red";
+      allValid = false;
+    }
+    if (isNaN(baseCash)) {
+      baseCashInput.style.border = "2px solid red";
+      allValid = false;
+    }
+
+    if (!allValid) {
+      validationBox.textContent = "⚠️ Συμπληρώστε τα υποχρεωτικά πεδία.";
+      validationBox.style.backgroundColor = "#fff3cd";
+      validationBox.style.color = "#856404";
+      return;
+    }
+
+    if (productSum === null) {
+      productSum = 0;
+      inputs.forEach((input, i) => {
+        const val = parseFloat(input.value) || 0;
+        productSum += val * multipliers[i];
+      });
+    }
+
+    const totalSum = base1 + base2 + base3 + baseCash;
+    const diff = productSum - totalSum;
+
+    if (Math.abs(diff) < 0.001) {
+      validationBox.textContent = "✅ OK — Το ταμείο είναι σωστό!";
+      validationBox.style.backgroundColor = "#d4edda";
+      validationBox.style.color = "#155724";
+    } else if (diff > 0) {
+      validationBox.textContent = `⚠️ Πλεόνασμα: Περισσεύουν ${diff.toFixed(2)} €`;
+      validationBox.style.backgroundColor = "#fff3cd";
+      validationBox.style.color = "#856404";
+    } else {
+      validationBox.textContent = `❌ Έλλειμμα: Λείπουν ${Math.abs(diff).toFixed(2)} €`;
+      validationBox.style.backgroundColor = "#f8d7da";
+      validationBox.style.color = "#721c24";
+    }
+  }
+
+  // Event listeners for input changes
+  inputs.forEach(input => input.addEventListener("input", calculateProducts));
+  val1.addEventListener("input", calculateSummary);
+  val2.addEventListener("input", calculateSummary);
+  val3.addEventListener("input", calculateSummary);
+
+  // Reset buttons
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    inputs.forEach(input => input.value = '');
+    productRow.forEach(cell => cell.textContent = '0');
+    val1.value = '';
+    val2.value = '';
+    val3.value = '';
+    totalSumEl.textContent = '0';
+    calculateProducts();
+  });
+
+  document.getElementById('resetAllBtn').addEventListener('click', () => {
+    inputs.forEach(input => input.value = '');
+    productRow.forEach(cell => cell.textContent = '0');
+    val1.value = '0';
+    val2.value = '0';
+    val3.value = '0';
+    totalSumEl.textContent = '0';
+    baseCashInput.value = 500;
+    baseCashDisplay.textContent = '500.00';
+    calculateProducts();
+  });
+
+  // Enter key navigation within rows (no wrap-around)
+  function enableEnterNavigationForRow(rowSelector) {
+    const inputsInRow = Array.from(document.querySelectorAll(rowSelector + ' input[type="number"]'));
+    inputsInRow.forEach((input, index) => {
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const nextInput = inputsInRow[index + 1];
+          if (nextInput) {
+            nextInput.focus();
+          }
+          // else do nothing if last input
+        }
+      });
+    });
+  }
+
+  enableEnterNavigationForRow('#inputRow');
+  enableEnterNavigationForRow('#comparisonRow');
+</script>
+
+</body>
+</html>
